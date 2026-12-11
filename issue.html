@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Заявка №001 — Proofly</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/issue.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="sites.html">Proofly<span aria-hidden="true">.</span></a>
+      <nav aria-label="Кабінет розробника">
+        <a href="sites.html">Мої сайти</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container page">
+    <a class="back-link" href="issues.html#organick">← Заявки Organick</a>
+    <p class="issue-number">Заявка №001</p>
+    <h1>Фільтр перекриває товар</h1>
+    <div class="issue-grid">
+      <article class="panel issue-panel">
+        <h2>Опис бага</h2>
+        <p>На телефоні відкритий фільтр перекриває першу картку товару в каталозі.</p>
+        <h2>Як повторити</h2>
+        <ol>
+          <li>Відкрити каталог Organick на телефоні.</li>
+          <li>Натиснути «Фільтри».</li>
+          <li>Перевірити, чи видно першу картку товару.</li>
+        </ol>
+        <h2>Очікуваний результат</h2>
+        <p>Після відкриття фільтра картка товару залишається видимою.</p>
+        <h2>Скріншот</h2>
+        <p class="attachment-placeholder">Скріншот з’явиться після завантаження вкладення.</p>
+      </article>
+      <aside class="panel issue-panel" aria-labelledby="details-title">
+        <h2 id="details-title">Деталі заявки</h2>
+        <dl class="issue-details">
+          <dt>Сайт</dt><dd>Organick</dd>
+          <dt>Ширина вікна</dt><dd>390 px</dd>
+          <dt>Поточний статус</dt><dd><span class="badge badge-new">Нова</span></dd>
+        </dl>
+        <form class="form" method="post">
+          <label for="status">Змінити статус</label>
+          <select id="status" name="status">
+            <option value="new">Нова</option>
+            <option value="in_progress">У роботі</option>
+            <option value="review">На перевірці</option>
+            <option value="closed">Закрита</option>
+          </select>
+          <button class="button" type="submit" disabled>Зберегти статус</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

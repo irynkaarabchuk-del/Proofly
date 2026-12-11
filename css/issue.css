@@ -1,0 +1,58 @@
+.issue-number {
+  margin-bottom: 0.3rem;
+  color: var(--muted);
+}
+
+.issue-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1.3rem;
+}
+
+.issue-panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.issue-panel h2:not(:first-child) {
+  margin-top: 1.2rem;
+}
+
+.issue-panel p,
+.issue-panel ol {
+  margin-top: 0.4rem;
+}
+
+.issue-panel ol {
+  padding-inline-start: 1.25rem;
+}
+
+.issue-details {
+  display: grid;
+  gap: 0.3rem;
+  margin-block: 1rem;
+}
+
+.issue-details dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.issue-details dd {
+  margin: 0 0 0.5rem;
+}
+
+.attachment-placeholder {
+  padding: 1rem;
+  border: 1px dashed var(--control-border);
+  border-radius: 9px;
+  color: var(--muted);
+}
+
+@media (min-width: 48rem) {
+  .issue-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  }
+}
