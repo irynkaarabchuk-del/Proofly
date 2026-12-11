@@ -1,0 +1,80 @@
+.site-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.35rem;
+}
+
+.site-card {
+  padding: 0.7rem;
+}
+
+.site-cover {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 7rem;
+  padding: 0.75rem 1rem;
+  border-radius: 11px;
+  font-size: clamp(1.55rem, 5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.site-cover-organick {
+  background: #d9eab9;
+  color: #163a2d;
+}
+
+.site-cover-portfolio {
+  background: #e0d4f4;
+  color: #412d55;
+}
+
+.site-cover-organick .site-symbol {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.4em;
+  aspect-ratio: 1;
+  border-radius: 0.3em;
+  background: #24752a;
+  color: #fff;
+}
+
+.site-card h2 {
+  margin: 0.8rem 0.3rem 0.15rem;
+}
+
+.site-domain {
+  margin: 0 0.3rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.site-card .badge {
+  margin-inline: 0.3rem;
+}
+
+.site-card .text-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-inline: 0.3rem;
+}
+
+@media (min-width: 40rem) {
+  .site-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-cover {
+    min-height: 8rem;
+    padding-inline: 1.25rem;
+  }
+}
