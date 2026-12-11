@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Повідомити про баг — Proofly</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/report.css" />
+</head>
+<body>
+  <main class="report-layout">
+    <p class="brand">Proofly<span aria-hidden="true">.</span></p>
+    <section class="panel report-success" id="sent" aria-labelledby="sent-title">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <h1 id="sent-title">Заявку надіслано</h1>
+      <p class="page-intro">Розробник отримає ваше повідомлення у своєму кабінеті.</p>
+      <a class="text-link" href="report.html">← До форми</a>
+    </section>
+    <section class="panel report-form" aria-labelledby="report-title">
+      <h1 id="report-title">Повідомити про баг</h1>
+      <form class="form" method="post" enctype="multipart/form-data">
+        <label for="site">Сайт</label>
+        <select id="site" name="site" required>
+          <option value="" selected disabled>Виберіть сайт</option>
+          <option value="organick">Organick</option>
+          <option value="portfolio">Портфоліо</option>
+        </select>
+        <label for="title">Назва бага</label>
+        <input id="title" name="title" type="text" placeholder="Наприклад, фільтр перекриває товар" required />
+        <label for="description">Що сталося?</label>
+        <textarea id="description" name="description" rows="5" placeholder="Опишіть, що робили й що побачили" required></textarea>
+        <label for="screenshot">Скріншот <span class="optional">(за бажанням)</span></label>
+        <input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" />
+        <button class="button" type="submit" disabled>Надіслати заявку</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

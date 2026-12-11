@@ -168,8 +168,10 @@ a:hover {
 
 .login-layout {
   min-height: 100vh;
+  min-height: 100svh;
   display: grid;
-  place-items: center;
+  align-items: start;
+  justify-items: center;
   padding: 1rem;
 }
 .login-card { 
@@ -194,4 +196,10 @@ a:hover {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+  .login-layout {
+    align-items: center;
+  }
 }

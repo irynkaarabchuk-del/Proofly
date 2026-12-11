@@ -1,0 +1,61 @@
+.report-layout {
+  width: min(100% - 2rem, 33rem);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 5vw, 2.5rem);
+}
+
+.report-layout .brand {
+  display: block;
+  margin-bottom: 0.8rem;
+}
+
+.report-form,
+.report-success {
+  padding: clamp(1rem, 5vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+
+.report-form .form {
+  margin-top: 1.2rem;
+}
+
+.report-form input[type="file"] {
+  padding-inline: 0.5rem;
+}
+
+.optional {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.report-success {
+  display: none;
+  text-align: center;
+}
+
+.report-success:target {
+  display: block;
+}
+
+.report-layout:has(#sent:target) .report-form {
+  display: none;
+}
+
+.report-success .text-link {
+  display: inline-block;
+  margin-top: 1.2rem;
+}
+
+.success-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: #dcebd9;
+  color: var(--accent);
+  font-size: 1.65rem;
+  font-weight: 700;
+}
