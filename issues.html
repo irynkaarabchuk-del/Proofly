@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Заявки — Proofly</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/sites.js" defer></script>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/issues.css" />
 </head>
 <body>
-  <header class="topbar">
+  <p class="container" id="cabinet-message" role="status">Перевіряємо доступ…</p>
+  <header class="topbar" data-developer-content hidden>
     <div class="container topbar-inner">
       <a class="brand" href="sites.html">Proofly<span aria-hidden="true">.</span></a>
       <nav aria-label="Кабінет розробника">
@@ -16,7 +20,7 @@
       </nav>
     </div>
   </header>
-  <main class="container page">
+  <main class="container page" data-developer-content hidden>
     <a class="back-link" href="sites.html">← Мої сайти</a>
     <h1>Заявки</h1>
     <section class="issue-list" id="portfolio" aria-labelledby="portfolio-title">

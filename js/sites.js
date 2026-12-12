@@ -1,33 +1,44 @@
-const counters = document.querySelectorAll("[data-site]");
+async function openCabinet() {
+  const message = document.querySelector("#cabinet-message");
 
-async function loadOpenIssueCounts() {
   try {
-    const apiBase = window.location.port === "5500"
-  ? "http://127.0.0.1:3000"
-  : "";
+    const { data, error } = await supabaseClient.auth.getSession();
 
-const response = await fetch(`${apiBase}/api/sites`);
+    if (error || !data.session) {
+      window.location.replace("index.html");
+      return;
+    }
+
+    const response = await fetchDeveloperSites(data.session);
+
+    if (response.status === 401 || response.status === 403) {
+      await supabaseClient.auth.signOut({ scope: "local" });
+      window.location.replace("index.html");
+      return;
+    }
 
     if (!response.ok) {
-      throw new Error("Не вдалося отримати список сайтів");
+      throw new Error("Не вдалося завантажити кабінет");
     }
 
     const sites = await response.json();
 
-    for (const counter of counters) {
+    for (const counter of document.querySelectorAll("[data-site]")) {
       const site = sites.find((item) => item.id === counter.dataset.site);
 
       counter.textContent = site
         ? `Відкриті заявки: ${site.openIssues}`
         : "Дані недоступні";
     }
-  } catch (error) {
-    console.error(error);
 
-    for (const counter of counters) {
-      counter.textContent = "Не вдалося завантажити";
+    for (const section of document.querySelectorAll("[data-developer-content]")) {
+      section.hidden = false;
     }
+
+    message.hidden = true;
+  } catch {
+    message.textContent = "Не вдалося відкрити кабінет. Перевір, чи запущений Express.";
   }
 }
 
-loadOpenIssueCounts();
+openCabinet();

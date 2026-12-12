@@ -16,14 +16,55 @@ const liveServerOrigins = [
   "http://localhost:5500"
 ];
 
-app.get("/api/sites", async (req, res) => {
+const developerIds = (process.env.PROOFLY_DEVELOPER_IDS || "")
+  .split(",")
+  .map((id) => id.trim());
+
+app.use("/api/sites", (req, res, next) => {
   const origin = req.get("Origin");
 
   res.vary("Origin");
 
   if (liveServerOrigins.includes(origin)) {
     res.set("Access-Control-Allow-Origin", origin);
+    res.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Authorization");
   }
+
+  next();
+});
+
+app.options("/api/sites", (req, res) => {
+  res.sendStatus(204);
+});
+
+async function requireDeveloper(req, res, next) {
+  res.set("Cache-Control", "no-store");
+
+  const token = req.get("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+
+  if (!token) {
+    return res.status(401).json({ error: "Увійди в кабінет" });
+  }
+
+  const { data, error } = await supabase.auth.getUser(token);
+
+  if (error && (!error.status || error.status >= 500)) {
+    return res.status(503).json({ error: "Не вдалося перевірити сесію" });
+  }
+
+  if (error || !data?.user) {
+    return res.status(401).json({ error: "Увійди в кабінет" });
+  }
+
+  if (!developerIds.includes(data.user.id)) {
+    return res.status(403).json({ error: "Немає доступу до кабінету" });
+  }
+
+  next();
+}
+
+app.get("/api/sites", requireDeveloper, async (req, res) => {
 
   const { data, error } = await supabase
     .from("site_open_issue_counts")
@@ -46,7 +87,7 @@ app.get("/api/sites", async (req, res) => {
 app.use("/css", express.static(path.join(projectRoot, "css")));
 app.use("/js", express.static(path.join(projectRoot, "js")));
 
-const pages = ["index", "sites", "issues", "issue", "report"];
+const pages = ["index", "report", "sites", "issues", "issue"];
 
 for (const page of pages) {
   app.get(`/${page}.html`, (req, res) => {

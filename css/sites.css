@@ -67,7 +67,16 @@
   min-height: 44px;
   margin-inline: 0.3rem;
 }
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 1rem;
+  text-decoration: none;
+}
 
+.report-link:hover {
+  color: #fff;
+}
 @media (min-width: 40rem) {
   .site-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

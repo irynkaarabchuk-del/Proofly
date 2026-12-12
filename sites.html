@@ -6,10 +6,13 @@
   <title>Мої сайти — Proofly</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/sites.css" />
-  <script src="js/sites.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/sites.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
+  <p class="container" id="cabinet-message" role="status">Перевіряємо доступ…</p>
+  <header class="topbar" data-developer-content hidden>
     <div class="container topbar-inner">
       <a class="brand" href="sites.html">Proofly<span aria-hidden="true">.</span></a>
       <nav aria-label="Кабінет розробника">
@@ -17,8 +20,9 @@
       </nav>
     </div>
   </header>
-  <main class="container page">
+  <main class="container page" data-developer-content hidden>
     <h1>Мої сайти</h1>
+    <a class="button report-link" href="report.html">Повідомити про баг</a>
     <div class="site-grid">
       <article class="panel site-card">
         <div class="site-cover site-cover-organick" aria-hidden="true">
