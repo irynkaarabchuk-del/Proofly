@@ -1,21 +1,22 @@
 const express = require("express");
 const path = require("node:path");
+const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
 const PORT = 3000;
 const projectRoot = path.join(__dirname, "..");
 
-const sites = [
-  { id: "organick", openIssues: 6 },
-  { id: "portfolio", openIssues: 2 }
-];
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SECRET_KEY
+);
 
 const liveServerOrigins = [
   "http://127.0.0.1:5500",
   "http://localhost:5500"
 ];
 
-app.get("/api/sites", (req, res) => {
+app.get("/api/sites", async (req, res) => {
   const origin = req.get("Origin");
 
   res.vary("Origin");
@@ -23,6 +24,21 @@ app.get("/api/sites", (req, res) => {
   if (liveServerOrigins.includes(origin)) {
     res.set("Access-Control-Allow-Origin", origin);
   }
+
+  const { data, error } = await supabase
+    .from("site_open_issue_counts")
+    .select("id, open_issues")
+    .order("id");
+
+  if (error) {
+    console.error(error.message);
+    return res.status(500).json({ error: "Не вдалося отримати лічильники" });
+  }
+
+  const sites = data.map((site) => ({
+    id: site.id,
+    openIssues: site.open_issues
+  }));
 
   res.json(sites);
 });
