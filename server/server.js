@@ -20,21 +20,21 @@ const developerIds = (process.env.PROOFLY_DEVELOPER_IDS || "")
   .split(",")
   .map((id) => id.trim());
 
-app.use("/api/sites", (req, res, next) => {
+app.use(["/api/sites", "/api/issues"], (req, res, next) => {
   const origin = req.get("Origin");
 
   res.vary("Origin");
 
   if (liveServerOrigins.includes(origin)) {
-    res.set("Access-Control-Allow-Origin", origin);
-    res.set("Access-Control-Allow-Methods", "GET, OPTIONS");
-    res.set("Access-Control-Allow-Headers", "Authorization");
-  }
+  res.set("Access-Control-Allow-Origin", origin);
+  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+}
 
   next();
 });
 
-app.options("/api/sites", (req, res) => {
+app.options(["/api/sites", "/api/issues"], (req, res) => {
   res.sendStatus(204);
 });
 
@@ -84,6 +84,60 @@ app.get("/api/sites", requireDeveloper, async (req, res) => {
   res.json(sites);
 });
 
+app.get("/api/issues", requireDeveloper, async (req, res) => {
+  const { data, error } = await supabase
+    .from("issues")
+    .select("id, site_id, title, status")
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error(error.message);
+    return res.status(500).json({
+      error: "Не вдалося завантажити заявки."
+    });
+  }
+
+  res.json(data);
+});
+
+app.post("/api/issues", express.json({ limit: "24kb" }), async (req, res) => {
+  const { site, title, description } = req.body || {};
+
+  const cleanTitle = typeof title === "string" ? title.trim() : "";
+  const cleanDescription = typeof description === "string"
+    ? description.trim()
+    : "";
+
+  if (
+    typeof site !== "string" ||
+    !site.trim() ||
+    !cleanTitle ||
+    cleanTitle.length > 150 ||
+    !cleanDescription ||
+    cleanDescription.length > 3000
+  ) {
+    return res.status(400).json({
+      error: "Вибери сайт і перевір назву та опис."
+    });
+  }
+
+  const { error } = await supabase.from("issues").insert({
+    site_id: site.trim(),
+    title: cleanTitle,
+    description: cleanDescription
+  });
+
+  if (error?.code === "23503") {
+    return res.status(400).json({ error: "Вибраного сайту немає в базі." });
+  }
+
+  if (error) {
+    console.error(error.message);
+    return res.status(500).json({ error: "Не вдалося зберегти заявку." });
+  }
+
+  res.status(201).json({ ok: true });
+});
 app.use("/css", express.static(path.join(projectRoot, "css")));
 app.use("/js", express.static(path.join(projectRoot, "js")));
 
