@@ -251,8 +251,32 @@ a:hover {
 .site-card .delete-button {
   margin: 0.3rem;
 }
-@media (min-width: 40rem) {
+.page h1 {
+  overflow-wrap: anywhere;
+}
+
+#cabinet-message {
+  padding-block: 2rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
   .login-layout {
     align-items: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .topbar-inner {
+    min-height: 72px;
+  }
+
+  .brand {
+    font-size: 30px;
+  }
+
+  .topbar nav {
+    gap: 32px;
   }
 }

@@ -58,27 +58,27 @@ table .badge {
   font-size: 0.75rem;
 }
 
-@media (min-width: 40rem) {
+@media (min-width: 640px) {
   table {
     table-layout: auto;
-    font-size: 1rem;
+    font-size: 16px;
   }
 
   th,
   td {
-    padding: 0.8rem 0.95rem;
+    padding: 13px 15px;
   }
 
   thead th:first-child {
-    width: 4.5rem;
+    width: 72px;
   }
 
   thead th:last-child {
-    width: 9rem;
+    width: 144px;
   }
 
   table .badge {
-    padding-inline: 0.65rem;
-    font-size: 0.83rem;
+    padding-inline: 10px;
+    font-size: 13px;
   }
 }

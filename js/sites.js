@@ -95,7 +95,16 @@ function addSiteCard(site, role) {
     heading.classList.replace("site-cover-organick", "site-cover-portfolio");
   }
 
-  card.querySelector(".site-domain").textContent = site.domain;
+ const domain = card.querySelector(".site-domain");
+
+domain.textContent = site.domain;
+
+if (site.domain.startsWith("https://") ||
+    site.domain.startsWith("http://")) {
+  domain.href = site.domain;
+} else {
+  domain.href = `https://${site.domain}`;
+}
   card.querySelector(".badge").textContent = `Відкриті заявки: ${site.openIssues}`;
   card.querySelector(".text-link").href = `issues.html?site=${encodeURIComponent(site.id)}`;
 const deleteButton = card.querySelector(".delete-button");

@@ -84,8 +84,8 @@
 #status-message.error {
   color: #a53232;
 }
-@media (min-width: 48rem) {
+@media (min-width: 768px) {
   .issue-grid {
-    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   }
 }
