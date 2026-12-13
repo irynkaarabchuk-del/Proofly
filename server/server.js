@@ -24,7 +24,7 @@ app.use(["/api/sites", "/api/issues"], (req, res, next) => {
 
   if (liveServerOrigins.includes(origin)) {
   res.set("Access-Control-Allow-Origin", origin);
-  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+ res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
   res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
 }
 
@@ -256,6 +256,61 @@ app.post("/api/issues", requireDeveloper, requireAdmin, express.json({ limit: "2
   }
 
   res.status(201).json({ ok: true });
+});
+app.patch("/api/issues/:id", requireDeveloper, express.json(), async (req, res) => {
+  const { status, previousStatus } = req.body || {};
+
+  const statuses = [
+    "new",
+    "in_progress",
+    "review",
+    "closed"
+  ];
+
+  if (!statuses.includes(status) || !statuses.includes(previousStatus)) {
+    return res.status(400).json({
+      error: "Неправильний статус."
+    });
+  }
+
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({
+      error: "Неправильний номер заявки."
+    });
+  }
+
+  if (
+    req.role === "developer" &&
+    (!["in_progress", "review"].includes(status) ||
+      previousStatus === "closed")
+  ) {
+    return res.status(403).json({
+      error: "Недостатньо прав для зміни статусу."
+    });
+  }
+
+  const { data, error } = await supabase.rpc("update_issue_status", {
+    p_issue_id: req.params.id,
+    p_user_id: req.userId,
+    p_status: status,
+    p_previous_status: previousStatus
+  });
+
+  if (error) {
+    console.error(error.message);
+
+    return res.status(500).json({
+      error: "Не вдалося оновити статус."
+    });
+  }
+
+  if (!data) {
+    return res.status(409).json({
+      error: "Заявка змінилася або недоступна. Онови сторінку."
+    });
+  }
+
+  res.json({ status });
 });
 app.use("/css", express.static(path.join(projectRoot, "css")));
 app.use("/js", express.static(path.join(projectRoot, "js")));

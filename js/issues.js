@@ -2,7 +2,7 @@ const issueStatuses = {
   new: { label: "Нова", className: "badge-new" },
   in_progress: { label: "У роботі", className: "badge-work" },
   review: { label: "На перевірці", className: "badge-review" },
-  closed: { label: "Закрита", className: "" }
+ closed: { label: "Закрита", className: "badge-closed" }
 };
 
 function renderIssues(issues, site) {

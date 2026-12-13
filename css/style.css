@@ -216,6 +216,10 @@ a:hover {
   color: var(--accent-hover);
   text-decoration: underline;
 }
+.badge-closed {
+  background: #d9eab9;
+  color: #28583d;
+}
 @media (min-width: 40rem) {
   .login-layout {
     align-items: center;

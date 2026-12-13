@@ -42,6 +42,22 @@
         <dt>Поточний статус</dt>
         <dd><span id="issue-status" class="badge"></span></dd>
       </dl>
+      <form class="form" id="status-form">
+  <label for="status">Змінити статус</label>
+
+  <select id="status" name="status">
+    <option value="new">Нова</option>
+    <option value="in_progress">У роботі</option>
+    <option value="review">На перевірці</option>
+    <option value="closed">Закрита</option>
+  </select>
+
+  <button class="button" type="submit" disabled>
+    Зберегти статус
+  </button>
+
+  <p id="status-message" role="status"></p>
+</form>
     </aside>
   </div>
 </main>

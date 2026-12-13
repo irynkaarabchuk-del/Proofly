@@ -53,7 +53,9 @@ if (adminActions && result.role === "admin") {
 
     if (isIssue) {
       const issue = await issueResponse.json();
-      renderIssue(issue, sites.find((site) => site.id === issue.site_id));
+      const site = sites.find((site) => site.id === issue.site_id);
+
+      renderIssue(issue, site, result.role);
     } else if (isList) {
       const requestedId = params.get("site") || window.location.hash.slice(1);
       const site = requestedId

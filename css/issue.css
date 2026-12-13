@@ -53,6 +53,34 @@
 #issue-description {
   white-space: pre-wrap;
 }
+
+#status-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+#status-form[hidden] {
+  display: none;
+}
+
+#status-form button {
+  margin-top: 0.5rem;
+}
+
+#status-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#status-message {
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+#status-message.error {
+  color: #a53232;
+}
 @media (min-width: 48rem) {
   .issue-grid {
     grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
