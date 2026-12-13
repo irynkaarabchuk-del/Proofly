@@ -3,7 +3,7 @@ const path = require("node:path");
 const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
 const projectRoot = path.join(__dirname, "..");
 
 const supabase = createClient(
@@ -411,6 +411,6 @@ app.get("/", (req, res) => {
   res.redirect("/index.html");
 });
 
-app.listen(PORT, "127.0.0.1", () => {
-  console.log(`Proofly працює на http://127.0.0.1:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Proofly працює на порту ${PORT}`);
 });
