@@ -42,7 +42,14 @@ async function openCabinet() {
       throw new Error("Не вдалося завантажити дані.");
     }
 
-    const sites = await siteResponse.json();
+    const result = await siteResponse.json();
+const sites = result.sites;
+
+const adminActions = document.querySelector("#admin-actions");
+
+if (adminActions && result.role === "admin") {
+  adminActions.hidden = false;
+}
 
     if (isIssue) {
       const issue = await issueResponse.json();

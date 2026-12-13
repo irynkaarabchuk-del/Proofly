@@ -16,9 +16,6 @@ const liveServerOrigins = [
   "http://localhost:5500"
 ];
 
-const developerIds = (process.env.PROOFLY_DEVELOPER_IDS || "")
-  .split(",")
-  .map((id) => id.trim());
 
 app.use(["/api/sites", "/api/issues"], (req, res, next) => {
   const origin = req.get("Origin");
@@ -44,57 +41,95 @@ async function requireDeveloper(req, res, next) {
   const token = req.get("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
 
   if (!token) {
-    return res.status(401).json({ error: "Увійди в кабінет" });
+    return res.status(401).json({
+      error: "Увійди в кабінет."
+    });
   }
 
   const { data, error } = await supabase.auth.getUser(token);
 
   if (error && (!error.status || error.status >= 500)) {
-    return res.status(503).json({ error: "Не вдалося перевірити сесію" });
+    return res.status(503).json({
+      error: "Не вдалося перевірити сесію."
+    });
   }
 
   if (error || !data?.user) {
-    return res.status(401).json({ error: "Увійди в кабінет" });
+    return res.status(401).json({
+      error: "Увійди в кабінет."
+    });
   }
 
-  if (!developerIds.includes(data.user.id)) {
-    return res.status(403).json({ error: "Немає доступу до кабінету" });
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    return res.status(500).json({
+      error: "Не вдалося перевірити роль."
+    });
+  }
+
+  if (!profile || !["admin", "developer"].includes(profile.role)) {
+    return res.status(403).json({
+      error: "Немає доступу до кабінету."
+    });
+  }
+
+  req.userId = data.user.id;
+  req.role = profile.role;
+
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (req.role !== "admin") {
+    return res.status(403).json({
+      error: "Доступ тільки для адміністратора."
+    });
   }
 
   next();
 }
 
 app.get("/api/sites", requireDeveloper, async (req, res) => {
+  let query = supabase
+    .from("sites")
+    .select("id, name, domain")
+    .order("name");
+
+  if (req.role === "developer") {
+    query = query.eq("owner_id", req.userId);
+  }
+
   const [sites, counts] = await Promise.all([
-    supabase.from("sites").select("id, name, domain").order("name"),
-    supabase.from("site_open_issue_counts").select("id, open_issues")
+    query,
+    supabase
+      .from("site_open_issue_counts")
+      .select("id, open_issues")
   ]);
 
   if (sites.error || counts.error) {
-    return res.status(500).json({ error: "Не вдалося завантажити проєкти." });
+    return res.status(500).json({
+      error: "Не вдалося завантажити проєкти."
+    });
   }
 
   const openBySite = new Map(
     counts.data.map((site) => [site.id, site.open_issues])
   );
 
-  res.json(sites.data.map((site) => ({
+  const projects = sites.data.map((site) => ({
     ...site,
     openIssues: openBySite.get(site.id) ?? 0
-  })));
-});
+  }));
 
-app.get("/api/sites/options", async (req, res) => {
-  const { data, error } = await supabase
-    .from("sites")
-    .select("id, name")
-    .order("name");
-
-  if (error) {
-    return res.status(500).json({ error: "Не вдалося завантажити список сайтів." });
-  }
-
-  res.json(data);
+  res.json({
+    sites: projects,
+    role: req.role
+  });
 });
 
 app.post("/api/sites", requireDeveloper, express.json({ limit: "4kb" }), async (req, res) => {
@@ -120,10 +155,11 @@ app.post("/api/sites", requireDeveloper, express.json({ limit: "4kb" }), async (
   const { data, error } = await supabase
     .from("sites")
     .insert({
-      id: require("node:crypto").randomUUID(),
-      name: cleanName,
-      domain: url.href
-    })
+  id: require("node:crypto").randomUUID(),
+  name: cleanName,
+  domain: url.href,
+  owner_id: req.userId
+})
     .select("id, name, domain")
     .single();
 
@@ -136,13 +172,18 @@ app.post("/api/sites", requireDeveloper, express.json({ limit: "4kb" }), async (
 });
 
 app.get("/api/issues", requireDeveloper, async (req, res) => {
-  const { data, error } = await supabase
+  let query = supabase
     .from("issues")
-    .select("id, site_id, title, status")
+    .select("id, site_id, title, status, sites!inner(id)")
     .order("id", { ascending: false });
 
+  if (req.role === "developer") {
+    query = query.eq("sites.owner_id", req.userId);
+  }
+
+  const { data, error } = await query;
+
   if (error) {
-    console.error(error.message);
     return res.status(500).json({
       error: "Не вдалося завантажити заявки."
     });
@@ -152,24 +193,33 @@ app.get("/api/issues", requireDeveloper, async (req, res) => {
 });
 
 app.get("/api/issues/:id", requireDeveloper, async (req, res) => {
-  const { data, error } = await supabase
+  let query = supabase
     .from("issues")
-    .select("id, site_id, title, description, status")
-    .eq("id", req.params.id)
-    .maybeSingle();
+    .select("id, site_id, title, description, status, sites!inner(id)")
+    .eq("id", req.params.id);
+
+  if (req.role === "developer") {
+    query = query.eq("sites.owner_id", req.userId);
+  }
+
+  const { data, error } = await query.maybeSingle();
 
   if (error?.code === "22P02" || (!error && !data)) {
-    return res.status(404).json({ error: "Заявку не знайдено." });
+    return res.status(404).json({
+      error: "Заявку не знайдено."
+    });
   }
 
   if (error) {
-    return res.status(500).json({ error: "Не вдалося завантажити заявку." });
+    return res.status(500).json({
+      error: "Не вдалося завантажити заявку."
+    });
   }
 
   res.json(data);
 });
 
-app.post("/api/issues", express.json({ limit: "24kb" }), async (req, res) => {
+app.post("/api/issues", requireDeveloper, requireAdmin, express.json({ limit: "24kb" }), async (req, res) => {
   const { site, title, description } = req.body || {};
 
   const cleanTitle = typeof title === "string" ? title.trim() : "";

@@ -6,10 +6,16 @@
   <title>Повідомити про баг — Proofly</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/report.css" />
-  <script src="js/report.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/auth.js" defer></script>
+<script src="js/report.js" defer></script>
 </head>
 <body>
-  <main class="report-layout">
+  <p id="access-message" class="container" role="status">
+  Перевіряємо доступ…
+</p>
+
+<main class="report-layout" hidden>
     <p class="brand">Proofly<span aria-hidden="true">.</span></p>
     <section class="panel report-success" id="sent" aria-labelledby="sent-title">
       <span class="success-icon" aria-hidden="true">✓</span>
