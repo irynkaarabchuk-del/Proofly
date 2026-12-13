@@ -6,6 +6,7 @@
   <title>Повідомити про баг — Proofly</title>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/report.css" />
+  <script src="js/report.js" defer></script>
 </head>
 <body>
   <main class="report-layout">
@@ -18,12 +19,10 @@
     </section>
     <section class="panel report-form" aria-labelledby="report-title">
       <h1 id="report-title">Повідомити про баг</h1>
-      <form class="form" method="post" enctype="multipart/form-data">
+      <form id="report-form" class="form" method="post">
         <label for="site">Сайт</label>
         <select id="site" name="site" required>
           <option value="" selected disabled>Виберіть сайт</option>
-          <option value="organick">Organick</option>
-          <option value="portfolio">Портфоліо</option>
         </select>
         <label for="title">Назва бага</label>
         <input id="title" name="title" type="text" placeholder="Наприклад, фільтр перекриває товар" required />
@@ -32,6 +31,7 @@
         <label for="screenshot">Скріншот <span class="optional">(за бажанням)</span></label>
         <input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" />
         <button class="button" type="submit" disabled>Надіслати заявку</button>
+        <p id="report-message" role="status"></p>
       </form>
     </section>
   </main>

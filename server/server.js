@@ -34,7 +34,7 @@ app.use(["/api/sites", "/api/issues"], (req, res, next) => {
   next();
 });
 
-app.options(["/api/sites", "/api/issues"], (req, res) => {
+app.options(["/api/sites", "/api/issues", "/api/issues/:id"], (req, res) => {
   res.sendStatus(204);
 });
 
@@ -65,23 +65,74 @@ async function requireDeveloper(req, res, next) {
 }
 
 app.get("/api/sites", requireDeveloper, async (req, res) => {
+  const [sites, counts] = await Promise.all([
+    supabase.from("sites").select("id, name, domain").order("name"),
+    supabase.from("site_open_issue_counts").select("id, open_issues")
+  ]);
+
+  if (sites.error || counts.error) {
+    return res.status(500).json({ error: "Не вдалося завантажити проєкти." });
+  }
+
+  const openBySite = new Map(
+    counts.data.map((site) => [site.id, site.open_issues])
+  );
+
+  res.json(sites.data.map((site) => ({
+    ...site,
+    openIssues: openBySite.get(site.id) ?? 0
+  })));
+});
+
+app.get("/api/sites/options", async (req, res) => {
+  const { data, error } = await supabase
+    .from("sites")
+    .select("id, name")
+    .order("name");
+
+  if (error) {
+    return res.status(500).json({ error: "Не вдалося завантажити список сайтів." });
+  }
+
+  res.json(data);
+});
+
+app.post("/api/sites", requireDeveloper, express.json({ limit: "4kb" }), async (req, res) => {
+  const { name, domain } = req.body || {};
+  const cleanName = typeof name === "string" ? name.trim() : "";
+  const address = typeof domain === "string" ? domain.trim() : "";
+
+  if (!cleanName || cleanName.length > 100 || !address || address.length > 1000) {
+    return res.status(400).json({ error: "Вкажи назву та посилання на проєкт." });
+  }
+
+  let url;
+  try {
+    url = new URL(address);
+  } catch {
+    return res.status(400).json({ error: "Введи повне посилання, починаючи з https://." });
+  }
+
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    return res.status(400).json({ error: "Вкажи звичайне HTTP або HTTPS посилання." });
+  }
 
   const { data, error } = await supabase
-    .from("site_open_issue_counts")
-    .select("id, open_issues")
-    .order("id");
+    .from("sites")
+    .insert({
+      id: require("node:crypto").randomUUID(),
+      name: cleanName,
+      domain: url.href
+    })
+    .select("id, name, domain")
+    .single();
 
   if (error) {
     console.error(error.message);
-    return res.status(500).json({ error: "Не вдалося отримати лічильники" });
+    return res.status(500).json({ error: "Не вдалося додати проєкт." });
   }
 
-  const sites = data.map((site) => ({
-    id: site.id,
-    openIssues: site.open_issues
-  }));
-
-  res.json(sites);
+  res.status(201).json({ ...data, openIssues: 0 });
 });
 
 app.get("/api/issues", requireDeveloper, async (req, res) => {
@@ -95,6 +146,24 @@ app.get("/api/issues", requireDeveloper, async (req, res) => {
     return res.status(500).json({
       error: "Не вдалося завантажити заявки."
     });
+  }
+
+  res.json(data);
+});
+
+app.get("/api/issues/:id", requireDeveloper, async (req, res) => {
+  const { data, error } = await supabase
+    .from("issues")
+    .select("id, site_id, title, description, status")
+    .eq("id", req.params.id)
+    .maybeSingle();
+
+  if (error?.code === "22P02" || (!error && !data)) {
+    return res.status(404).json({ error: "Заявку не знайдено." });
+  }
+
+  if (error) {
+    return res.status(500).json({ error: "Не вдалося завантажити заявку." });
   }
 
   res.json(data);

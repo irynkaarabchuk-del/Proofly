@@ -6,6 +6,8 @@
   <title>Заявка №001 — Proofly</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="js/auth.js" defer></script>
+<script src="js/issues.js" defer></script>
+<script src="js/issue.js" defer></script>
 <script src="js/sites.js" defer></script>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/issue.css" />
@@ -21,43 +23,26 @@
     </div>
   </header>
   <main class="container page" data-developer-content hidden>
-    <a class="back-link" href="issues.html#organick">← Заявки Organick</a>
-    <p class="issue-number">Заявка №001</p>
-    <h1>Фільтр перекриває товар</h1>
-    <div class="issue-grid">
-      <article class="panel issue-panel">
-        <h2>Опис бага</h2>
-        <p>На телефоні відкритий фільтр перекриває першу картку товару в каталозі.</p>
-        <h2>Як повторити</h2>
-        <ol>
-          <li>Відкрити каталог Organick на телефоні.</li>
-          <li>Натиснути «Фільтри».</li>
-          <li>Перевірити, чи видно першу картку товару.</li>
-        </ol>
-        <h2>Очікуваний результат</h2>
-        <p>Після відкриття фільтра картка товару залишається видимою.</p>
-        <h2>Скріншот</h2>
-        <p class="attachment-placeholder">Скріншот з’явиться після завантаження вкладення.</p>
-      </article>
-      <aside class="panel issue-panel" aria-labelledby="details-title">
-        <h2 id="details-title">Деталі заявки</h2>
-        <dl class="issue-details">
-          <dt>Сайт</dt><dd>Organick</dd>
-          <dt>Ширина вікна</dt><dd>390 px</dd>
-          <dt>Поточний статус</dt><dd><span class="badge badge-new">Нова</span></dd>
-        </dl>
-        <form class="form" method="post">
-          <label for="status">Змінити статус</label>
-          <select id="status" name="status">
-            <option value="new">Нова</option>
-            <option value="in_progress">У роботі</option>
-            <option value="review">На перевірці</option>
-            <option value="closed">Закрита</option>
-          </select>
-          <button class="button" type="submit" disabled>Зберегти статус</button>
-        </form>
-      </aside>
-    </div>
-  </main>
+  <a id="issue-back" class="back-link" href="sites.html">← До заявок</a>
+  <p id="issue-number" class="issue-number"></p>
+  <h1 id="issue-title"></h1>
+
+  <div class="issue-grid">
+    <article class="panel issue-panel">
+      <h2>Опис бага</h2>
+      <p id="issue-description"></p>
+    </article>
+
+    <aside class="panel issue-panel" aria-labelledby="details-title">
+      <h2 id="details-title">Деталі заявки</h2>
+      <dl class="issue-details">
+        <dt>Проєкт</dt>
+        <dd id="issue-site"></dd>
+        <dt>Поточний статус</dt>
+        <dd><span id="issue-status" class="badge"></span></dd>
+      </dl>
+    </aside>
+  </div>
+</main>
 </body>
 </html>

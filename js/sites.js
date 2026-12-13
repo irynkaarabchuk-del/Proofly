@@ -1,34 +1,69 @@
 async function openCabinet() {
   const message = document.querySelector("#cabinet-message");
+  const params = new URLSearchParams(window.location.search);
 
   try {
     const { data, error } = await supabaseClient.auth.getSession();
-
     if (error || !data.session) {
       window.location.replace("index.html");
       return;
     }
 
-    const response = await fetchDeveloperSites(data.session);
+    const session = data.session;
+    const isIssue = Boolean(document.querySelector("#issue-title"));
+    const isList = Boolean(document.querySelector("#issue-rows"));
+    const issueId = params.get("id");
 
-    if (response.status === 401 || response.status === 403) {
+    if (isIssue && !issueId) {
+      message.textContent = "Відкрий заявку зі списку «Мої сайти».";
+      return;
+    }
+
+    const responses = await Promise.all([
+      fetchDeveloperSites(session),
+      isIssue ? fetchDeveloperSites(session, `/api/issues/${encodeURIComponent(issueId)}`) :
+        isList ? fetchDeveloperSites(session, "/api/issues") : Promise.resolve(null)
+    ]);
+
+    if (responses.some((response) => response?.status === 401 || response?.status === 403)) {
       await supabaseClient.auth.signOut({ scope: "local" });
       window.location.replace("index.html");
       return;
     }
 
-    if (!response.ok) {
-      throw new Error("Не вдалося завантажити кабінет");
+    const [siteResponse, issueResponse] = responses;
+
+    if (issueResponse?.status === 404) {
+      message.textContent = "Заявку не знайдено.";
+      return;
     }
 
-    const sites = await response.json();
+    if (!siteResponse.ok || (issueResponse && !issueResponse.ok)) {
+      throw new Error("Не вдалося завантажити дані.");
+    }
 
-    for (const counter of document.querySelectorAll("[data-site]")) {
-      const site = sites.find((item) => item.id === counter.dataset.site);
+    const sites = await siteResponse.json();
 
-      counter.textContent = site
-        ? `Відкриті заявки: ${site.openIssues}`
-        : "Дані недоступні";
+    if (isIssue) {
+      const issue = await issueResponse.json();
+      renderIssue(issue, sites.find((site) => site.id === issue.site_id));
+    } else if (isList) {
+      const requestedId = params.get("site") || window.location.hash.slice(1);
+      const site = requestedId
+        ? sites.find((item) => item.id === requestedId)
+        : sites[0];
+
+      if (!site) {
+        message.textContent = "Проєкт не знайдено.";
+        return;
+      }
+
+      renderIssues(await issueResponse.json(), site);
+    } else {
+      for (const site of sites) {
+        addSiteCard(site);
+      }
+      initProjectForm(session);
     }
 
     for (const section of document.querySelectorAll("[data-developer-content]")) {
@@ -37,8 +72,66 @@ async function openCabinet() {
 
     message.hidden = true;
   } catch {
-    message.textContent = "Не вдалося відкрити кабінет. Перевір, чи запущений Express.";
+    message.textContent = "Не вдалося відкрити кабінет. Перевір Express і Supabase.";
   }
+}
+
+function addSiteCard(site) {
+  const template = document.querySelector("#site-card-template");
+  const card = template.content.cloneNode(true);
+  const heading = card.querySelector(".site-cover");
+
+  heading.textContent = site.name;
+  if (site.id === "portfolio") {
+    heading.classList.replace("site-cover-organick", "site-cover-portfolio");
+  }
+
+  card.querySelector(".site-domain").textContent = site.domain;
+  card.querySelector(".badge").textContent = `Відкриті заявки: ${site.openIssues}`;
+  card.querySelector(".text-link").href = `issues.html?site=${encodeURIComponent(site.id)}`;
+
+  document.querySelector("#site-grid").append(card);
+}
+
+function initProjectForm(session) {
+  const form = document.querySelector("#project-form");
+  const message = document.querySelector("#project-message");
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    message.textContent = "";
+
+    try {
+      const response = await fetch(`${apiBase}/api/sites`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: form.elements.name.value,
+          domain: form.elements.domain.value
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        message.textContent = result.error || "Не вдалося додати проєкт.";
+        return;
+      }
+
+      addSiteCard(result);
+      form.reset();
+      message.textContent = "Проєкт додано.";
+    } catch {
+      message.textContent = "Не вдалося підключитися до сервера.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 openCabinet();
