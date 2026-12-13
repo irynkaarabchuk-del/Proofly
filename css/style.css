@@ -197,7 +197,25 @@ a:hover {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
 
+#logout-button {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#logout-button:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
 @media (min-width: 40rem) {
   .login-layout {
     align-items: center;

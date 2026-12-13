@@ -142,3 +142,26 @@ function initProjectForm(session) {
 }
 
 openCabinet();
+
+const logoutButton = document.querySelector("#logout-button");
+
+logoutButton.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+
+  try {
+    const { error } = await supabaseClient.auth.signOut({
+      scope: "local"
+    });
+
+    if (error) {
+      alert("Не вдалося вийти.");
+      return;
+    }
+
+    window.location.replace("index.html");
+  } catch {
+    alert("Помилка підключення до сервера.");
+  } finally {
+    logoutButton.disabled = false;
+  }
+});
