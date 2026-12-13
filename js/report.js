@@ -1,3 +1,6 @@
+const viewport = document.querySelector("#viewport");
+
+viewport.value = window.innerWidth;
 const form = document.querySelector("#report-form");
 const message = document.querySelector("#report-message");
 const button = form.querySelector('button[type="submit"]');
@@ -69,10 +72,13 @@ form.addEventListener("submit", async (event) => {
         Authorization: `Bearer ${data.session.access_token}`
       },
       body: JSON.stringify({
-        site: form.elements.site.value,
-        title: form.elements.title.value,
-        description: form.elements.description.value
-      })
+  site: form.elements.site.value,
+  title: form.elements.title.value,
+  description: form.elements.description.value,
+  steps: form.elements.steps.value,
+  expected: form.elements.expected.value,
+  viewport: viewport.valueAsNumber || null
+})
     });
 
     if (response.status === 403) {
@@ -95,6 +101,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     form.reset();
+    viewport.value = window.innerWidth;
     window.location.hash = "sent";
   } catch {
     message.textContent = "Не вдалося підключитися до сервера.";

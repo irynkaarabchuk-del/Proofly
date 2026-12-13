@@ -16,7 +16,11 @@
 </p>
 
 <main class="report-layout" hidden>
-    <p class="brand">Proofly<span aria-hidden="true">.</span></p>
+    <a class="brand" href="sites.html">
+  Proofly<span aria-hidden="true">.</span>
+</a>
+
+<a class="back-link" href="sites.html">← Мої сайти</a>
     <section class="panel report-success" id="sent" aria-labelledby="sent-title">
       <span class="success-icon" aria-hidden="true">✓</span>
       <h1 id="sent-title">Заявку надіслано</h1>
@@ -34,8 +38,32 @@
         <input id="title" name="title" type="text" placeholder="Наприклад, фільтр перекриває товар" required />
         <label for="description">Що сталося?</label>
         <textarea id="description" name="description" rows="5" placeholder="Опишіть, що робили й що побачили" required></textarea>
-        <label for="screenshot">Скріншот <span class="optional">(за бажанням)</span></label>
-        <input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" />
+        <label for="steps">Кроки відтворення</label>
+<textarea
+  id="steps"
+  name="steps"
+  rows="3"
+  maxlength="2000"
+  placeholder="Опишіть послідовність дій"
+></textarea>
+
+<label for="expected">Очікуваний результат</label>
+<textarea
+  id="expected"
+  name="expected"
+  rows="3"
+  maxlength="2000"
+  placeholder="Що повинно було відбутися?"
+></textarea>
+
+<label for="viewport">Ширина вікна (px)</label>
+<input
+  id="viewport"
+  name="viewport"
+  type="number"
+  min="1"
+  max="10000"
+/>
         <button class="button" type="submit" disabled>Надіслати заявку</button>
         <p id="report-message" role="status"></p>
       </form>

@@ -50,10 +50,13 @@
   border-radius: 9px;
   color: var(--muted);
 }
-#issue-description {
+#issue-description,
+#issue-steps,
+#issue-expected {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
 }
-
 #status-form {
   margin-top: 1rem;
   padding-top: 1rem;

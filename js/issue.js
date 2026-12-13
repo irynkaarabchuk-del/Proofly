@@ -21,7 +21,24 @@ function renderIssue(issue, site, role) {
 
   document.querySelector("#issue-back").href =
     `issues.html?site=${encodeURIComponent(issue.site_id)}`;
+document.querySelector("#issue-steps").textContent =
+  issue.steps_to_reproduce || "Не вказано";
 
+document.querySelector("#issue-expected").textContent =
+  issue.expected_result || "Не вказано";
+
+document.querySelector("#issue-viewport").textContent =
+  issue.viewport_width
+    ? `${issue.viewport_width} px`
+    : "Не вказано";
+
+document.querySelector("#issue-created").textContent =
+  issue.created_at
+    ? new Date(issue.created_at).toLocaleString("uk-UA", {
+        dateStyle: "short",
+        timeStyle: "short"
+      })
+    : "Не вказано";
   function showStatus() {
     const status = issueStatuses[issue.status];
 

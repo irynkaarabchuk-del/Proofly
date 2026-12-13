@@ -195,7 +195,18 @@ app.get("/api/issues", requireDeveloper, async (req, res) => {
 app.get("/api/issues/:id", requireDeveloper, async (req, res) => {
   let query = supabase
     .from("issues")
-    .select("id, site_id, title, description, status, sites!inner(id)")
+    .select(`
+  id,
+  site_id,
+  title,
+  description,
+  status,
+  steps_to_reproduce,
+  expected_result,
+  viewport_width,
+  created_at,
+  sites!inner(id)
+`)
     .eq("id", req.params.id);
 
   if (req.role === "developer") {
@@ -219,8 +230,27 @@ app.get("/api/issues/:id", requireDeveloper, async (req, res) => {
   res.json(data);
 });
 
-app.post("/api/issues", requireDeveloper, requireAdmin, express.json({ limit: "24kb" }), async (req, res) => {
-  const { site, title, description } = req.body || {};
+app.post("/api/issues", requireDeveloper, requireAdmin, express.json({ limit: "64kb" }), async (req, res) => {
+ const {
+  site, title, description, steps, expected, viewport
+} = req.body || {};
+
+const cleanSteps = typeof steps === "string" ? steps.trim() : "";
+const cleanExpected = typeof expected === "string" ? expected.trim() : "";
+
+if (
+  cleanSteps.length > 2000 ||
+  cleanExpected.length > 2000 ||
+  (viewport != null && (
+    !Number.isInteger(viewport) ||
+    viewport < 1 ||
+    viewport > 10000
+  ))
+) {
+  return res.status(400).json({
+    error: "Перевір правильність заповнення полів."
+  });
+}
 
   const cleanTitle = typeof title === "string" ? title.trim() : "";
   const cleanDescription = typeof description === "string"
@@ -240,11 +270,14 @@ app.post("/api/issues", requireDeveloper, requireAdmin, express.json({ limit: "2
     });
   }
 
-  const { error } = await supabase.from("issues").insert({
-    site_id: site.trim(),
-    title: cleanTitle,
-    description: cleanDescription
-  });
+ const { error } = await supabase.from("issues").insert({
+  site_id: site.trim(),
+  title: cleanTitle,
+  description: cleanDescription,
+  steps_to_reproduce: cleanSteps || null,
+  expected_result: cleanExpected || null,
+  viewport_width: viewport ?? null
+});
 
   if (error?.code === "23503") {
     return res.status(400).json({ error: "Вибраного сайту немає в базі." });

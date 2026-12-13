@@ -19,16 +19,6 @@
   margin-top: 1.2rem;
 }
 
-.report-form input[type="file"] {
-  padding-inline: 0.5rem;
-}
-
-.optional {
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
 .report-success {
   display: none;
   text-align: center;
@@ -62,4 +52,9 @@
 
 .report-layout[hidden] {
   display: none;
+}
+
+.report-layout .back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
 }
