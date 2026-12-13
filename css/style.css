@@ -220,6 +220,37 @@ a:hover {
   background: #d9eab9;
   color: #28583d;
 }
+
+.delete-button {
+  margin-top: 0.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #eccaca;
+  border-radius: 10px;
+  background: #fff4f4;
+  color: #a33232;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.delete-button:hover {
+  background: #fbdede;
+}
+
+.delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.issue-panel .delete-button {
+  width: 100%;
+}
+
+.site-card .delete-button {
+  margin: 0.3rem;
+}
 @media (min-width: 40rem) {
   .login-layout {
     align-items: center;

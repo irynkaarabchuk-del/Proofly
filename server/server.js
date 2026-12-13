@@ -24,16 +24,19 @@ app.use(["/api/sites", "/api/issues"], (req, res, next) => {
 
   if (liveServerOrigins.includes(origin)) {
   res.set("Access-Control-Allow-Origin", origin);
- res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+ res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
 }
 
   next();
 });
 
-app.options(["/api/sites", "/api/issues", "/api/issues/:id"], (req, res) => {
-  res.sendStatus(204);
-});
+app.options(
+  ["/api/sites", "/api/sites/:id", "/api/issues", "/api/issues/:id"],
+  (req, res) => {
+    res.sendStatus(204);
+  }
+);
 
 async function requireDeveloper(req, res, next) {
   res.set("Cache-Control", "no-store");
@@ -344,6 +347,54 @@ app.patch("/api/issues/:id", requireDeveloper, express.json(), async (req, res) 
   }
 
   res.json({ status });
+});
+app.delete("/api/issues/:id", requireDeveloper, requireAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from("issues")
+    .delete()
+    .eq("id", req.params.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return res.status(500).json({
+      error: "Не вдалося видалити заявку."
+    });
+  }
+
+  if (!data) {
+    return res.status(404).json({
+      error: "Заявку не знайдено."
+    });
+  }
+
+  res.json({ message: "Заявку видалено." });
+});
+
+app.delete("/api/sites/:id", requireDeveloper, requireAdmin, async (req, res) => {
+  const { data, error } = await supabase.rpc("delete_empty_site", {
+    p_site_id: req.params.id
+  });
+
+  if (data === "has_issues" || error?.code === "23503") {
+    return res.status(409).json({
+      error: "Спочатку видаліть усі заявки цього проєкту."
+    });
+  }
+
+  if (data === "missing") {
+    return res.status(404).json({
+      error: "Проєкт не знайдено."
+    });
+  }
+
+  if (error || data !== "deleted") {
+    return res.status(500).json({
+      error: "Не вдалося видалити проєкт."
+    });
+  }
+
+  res.json({ message: "Проєкт видалено." });
 });
 app.use("/css", express.static(path.join(projectRoot, "css")));
 app.use("/js", express.static(path.join(projectRoot, "js")));

@@ -50,7 +50,28 @@ document.querySelector("#issue-created").textContent =
   }
 
   showStatus();
+const deleteButton = document.querySelector("#delete-issue");
 
+if (role === "admin") {
+  deleteButton.hidden = false;
+
+  deleteButton.addEventListener("click", async () => {
+    deleteButton.disabled = true;
+
+    const deleted = await deleteItem(
+      `/api/issues/${issue.id}`,
+      "Ви впевнені, що хочете видалити цю заявку?"
+    );
+
+    if (deleted) {
+      window.location.replace(
+        `issues.html?site=${encodeURIComponent(issue.site_id)}`
+      );
+    }
+
+    deleteButton.disabled = false;
+  });
+}
   if (role === "developer") {
     select.querySelector('[value="new"]').disabled = true;
     select.querySelector('[value="closed"]').disabled = true;

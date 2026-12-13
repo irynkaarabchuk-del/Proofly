@@ -70,9 +70,9 @@ if (adminActions && result.role === "admin") {
       renderIssues(await issueResponse.json(), site);
     } else {
       for (const site of sites) {
-        addSiteCard(site);
+        addSiteCard(site, result.role);
       }
-      initProjectForm(session);
+      initProjectForm(session, result.role);
     }
 
     for (const section of document.querySelectorAll("[data-developer-content]")) {
@@ -85,7 +85,7 @@ if (adminActions && result.role === "admin") {
   }
 }
 
-function addSiteCard(site) {
+function addSiteCard(site, role) {
   const template = document.querySelector("#site-card-template");
   const card = template.content.cloneNode(true);
   const heading = card.querySelector(".site-cover");
@@ -98,11 +98,31 @@ function addSiteCard(site) {
   card.querySelector(".site-domain").textContent = site.domain;
   card.querySelector(".badge").textContent = `Відкриті заявки: ${site.openIssues}`;
   card.querySelector(".text-link").href = `issues.html?site=${encodeURIComponent(site.id)}`;
+const deleteButton = card.querySelector(".delete-button");
+const article = card.querySelector(".site-card");
 
+if (role === "admin") {
+  deleteButton.hidden = false;
+
+  deleteButton.addEventListener("click", async () => {
+    deleteButton.disabled = true;
+
+    const deleted = await deleteItem(
+      `/api/sites/${encodeURIComponent(site.id)}`,
+      `Видалити проєкт «${site.name}»?`
+    );
+
+    if (deleted) {
+      article.remove();
+    }
+
+    deleteButton.disabled = false;
+  });
+}
   document.querySelector("#site-grid").append(card);
 }
 
-function initProjectForm(session) {
+function initProjectForm(session, role) {
   const form = document.querySelector("#project-form");
   const message = document.querySelector("#project-message");
   const button = form.querySelector("button");
@@ -132,7 +152,7 @@ function initProjectForm(session) {
         return;
       }
 
-      addSiteCard(result);
+      addSiteCard(result, role);
       form.reset();
       message.textContent = "Проєкт додано.";
     } catch {

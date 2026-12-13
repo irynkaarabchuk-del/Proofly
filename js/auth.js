@@ -14,3 +14,36 @@ function fetchDeveloperSites(session, endpoint = "/api/sites") {
     }
   });
 }
+
+async function deleteItem(endpoint, question) {
+  if (!confirm(question)) {
+    return false;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+      window.location.replace("index.html");
+      return false;
+    }
+
+    const response = await fetch(`${apiBase}${endpoint}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${data.session.access_token}`
+      }
+    });
+
+    if (!response.ok) {
+      const result = await response.json();
+      alert(result.error || "Помилка видалення.");
+      return false;
+    }
+
+    return true;
+  } catch {
+    alert("Не вдалося підключитися до сервера.");
+    return false;
+  }
+}
